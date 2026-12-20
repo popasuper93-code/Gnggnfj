@@ -15,8 +15,11 @@ jobs:
         run: |
           mkdir -p Payload/iPla.app
           xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -fobjc-arc \
-            -framework UIKit -framework Foundation main.m -o Payload/iPla.app/iPla
+            -framework UIKit -framework Foundation -framework CoreImage -framework CoreGraphics \
+            -framework ImageIO -framework AVFoundation -framework QuartzCore \
+            main.m -o Payload/iPla.app/iPla
           cp Info.plist Payload/iPla.app/Info.plist
+          cp page.html Payload/iPla.app/page.html
           ldid -Sentitlements.plist Payload/iPla.app/iPla
           zip -r iPla.ipa Payload
       - uses: actions/upload-artifact@v4
