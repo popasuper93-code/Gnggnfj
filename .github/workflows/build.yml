@@ -1,0 +1,25 @@
+name: build-ipa
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -o project.zip
+      - name: Install ldid
+        run: brew install ldid
+      - name: Build IPA
+        run: |
+          mkdir -p Payload/iPla.app
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -fobjc-arc \
+            -framework UIKit -framework Foundation main.m -o Payload/iPla.app/iPla
+          cp Info.plist Payload/iPla.app/Info.plist
+          ldid -Sentitlements.plist Payload/iPla.app/iPla
+          zip -r iPla.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPla-ipa
+          path: iPla.ipa
